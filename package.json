@@ -1,0 +1,14 @@
+{
+  "name": "todo-practice-pm02-pm11-dmitrydanilin",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Учебный список задач для практики ПМ.02 и ПМ.11",
+  "scripts": {
+    "test": "tape test/*.test.js"
+  },
+  "devDependencies": {
+    "jsdom": "^26.1.0",
+    "jsdom-global": "^3.0.2",
+    "tape": "^5.11.0"
+  }
+}
