@@ -16,3 +16,10 @@ test('todo `model` (Object) has desired keys', function (t) {
 
   t.end();
 });
+// Раздел update: неизвестное действие не меняет модель.
+test('todo update default case returns model unmodified', function (t) {
+  const model = JSON.parse(JSON.stringify(app.model));
+  const result = app.update('UNKNOWN_ACTION', model);
+  t.deepEqual(result, model, 'unknown action keeps the state');
+  t.end();
+});
