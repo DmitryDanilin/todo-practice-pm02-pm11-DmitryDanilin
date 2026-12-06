@@ -61,3 +61,17 @@ test('view renders tasks, safe text and completion state', function (t) {
   t.equal(app.view(app.model).querySelector('footer').hidden, true, 'empty footer hidden');
   t.end();
 });
+test('DELETE, EDIT, SAVE and CANCEL implement editing lifecycle', function (t) {
+  const source = app.update('ADD', app.model, 'Черновик');
+  const editing = app.update('EDIT', source, 0);
+  t.equal(editing.editing, 0, 'edit selected');
+  t.equal(source.editing, undefined, 'source unchanged');
+  const saved = app.update('SAVE', editing, { id: 0, title: '  Готово  ' });
+  t.equal(saved.todos[0].title, 'Готово', 'trimmed edit saved');
+  t.equal(saved.editing, undefined, 'editing finished');
+  t.equal(app.update('CANCEL', editing).editing, undefined, 'edit cancelled');
+  t.equal(app.update('SAVE', editing, { id: 0, title: ' ' }).todos.length, 0, 'blank edit deletes task');
+  t.equal(app.update('DELETE', source, 0).todos.length, 0, 'task removed');
+  t.deepEqual(app.update('EDIT', source, 99), source, 'unknown edit ignored');
+  t.end();
+});
