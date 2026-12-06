@@ -49,3 +49,15 @@ test('TOGGLE changes one task and TOGGLE_ALL changes the full list', function (t
   t.deepEqual(app.update('TOGGLE_ALL', app.model), app.model, 'empty model is valid');
   t.end();
 });
+test('view renders tasks, safe text and completion state', function (t) {
+  const model = { todos: [{ id: 0, title: '<img src=x>', done: true }, { id: 1, title: 'Вторая', done: false }], hash: '#/' };
+  const list = app.render_main(model);
+  t.equal(list.querySelectorAll('li').length, 2, 'two rows');
+  t.equal(list.querySelectorAll('img').length, 0, 'title rendered as text');
+  t.equal(list.querySelector('input').checked, true, 'completed checkbox checked');
+  t.equal(list.querySelectorAll('input')[1].checked, false, 'active checkbox clear');
+  t.equal(app.render_footer(model).querySelector('.todo-count').textContent, 'Осталось: 1', 'counter computed');
+  t.equal(app.view(app.model).querySelector('#main').hidden, true, 'empty main hidden');
+  t.equal(app.view(app.model).querySelector('footer').hidden, true, 'empty footer hidden');
+  t.end();
+});
