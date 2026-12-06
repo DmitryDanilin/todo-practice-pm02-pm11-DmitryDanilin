@@ -23,3 +23,16 @@ test('todo update default case returns model unmodified', function (t) {
   t.deepEqual(result, model, 'unknown action keeps the state');
   t.end();
 });
+
+test('ADD creates tasks without mutating the source model', function (t) {
+  const original = JSON.parse(JSON.stringify(app.model));
+  const result = app.update('ADD', original, '  Первая задача  ');
+  t.equal(result.todos.length, 1, 'one task added');
+  t.equal(result.todos[0].title, 'Первая задача', 'title trimmed');
+  t.equal(result.todos[0].done, false, 'new task is active');
+  t.equal(result.todos[0].id, 0, 'first identifier is zero');
+  t.equal(original.todos.length, 0, 'source model unchanged');
+  t.equal(app.update('ADD', result, 'Вторая').todos[1].id, 1, 'next identifier is unique');
+  t.deepEqual(app.update('ADD', original, '   '), original, 'blank task rejected');
+  t.end();
+});
