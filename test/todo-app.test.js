@@ -36,3 +36,16 @@ test('ADD creates tasks without mutating the source model', function (t) {
   t.deepEqual(app.update('ADD', original, '   '), original, 'blank task rejected');
   t.end();
 });
+test('TOGGLE changes one task and TOGGLE_ALL changes the full list', function (t) {
+  const source = { todos: [{ id: 0, title: 'Одна', done: false }, { id: 1, title: 'Две', done: true }], hash: '#/' };
+  const toggled = app.update('TOGGLE', source, 0);
+  t.equal(toggled.todos[0].done, true, 'task completed');
+  t.equal(source.todos[0].done, false, 'source unchanged');
+  t.equal(app.update('TOGGLE', toggled, 0).todos[0].done, false, 'toggle works both ways');
+  t.deepEqual(app.update('TOGGLE', source, 99), source, 'unknown id ignored');
+  const all = app.update('TOGGLE_ALL', source);
+  t.ok(all.todos.every(function (todo) { return todo.done; }), 'all completed');
+  t.ok(app.update('TOGGLE_ALL', all).todos.every(function (todo) { return !todo.done; }), 'all returned to active');
+  t.deepEqual(app.update('TOGGLE_ALL', app.model), app.model, 'empty model is valid');
+  t.end();
+});
