@@ -83,3 +83,9 @@ node test/todo-app.test.js
 Разделы Clear completed, Routing, counters, LocalStorage и подписки на клавиши. Учебный экран /tutorial.html сохраняет модель в браузере; основной серверный интерфейс будет использовать SQLite.
 
 Проверка: `npm test` — 40 успешных проверок.
+
+### feat: integrate Express API SQLite categories and styled UI
+
+Расширение для ПМ.02 и ПМ.11: интеграция учебного DOM-ядра в интерфейс; HTTP API, SQLite, категории, валидация, атомарное сохранение, блокировка БД и резервное копирование. Перенесены интеграционные тесты собственного образца. Запуск: npm start. Учебный экран: /tutorial.html.
+
+Проверка: `npm test` — 7 успешных проверок.

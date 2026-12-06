@@ -1,0 +1,124 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#176a51">
+  <title>Мои задачи — ToDo</title>
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="/styles.css">
+  <script defer src="/lib/elmish.js"></script>
+  <script defer src="/lib/todo-app.js"></script>
+  <script src="/script.js" type="module"></script>
+</head>
+<body>
+  <div class="page">
+    <header class="topbar">
+      <a class="brand" href="/" aria-label="ToDo — главная">
+        <span class="brand-icon" aria-hidden="true">✓</span> todo<span class="brand-dot">.</span>
+      </a>
+      <span class="topbar-note">Чуть меньше дел. Чуть больше порядка.</span>
+    </header>
+
+    <main>
+      <section class="intro" aria-labelledby="page-title">
+        <p class="eyebrow">МЕСТО ДЛЯ ВАШИХ ПЛАНОВ</p>
+        <div class="intro-row">
+          <div>
+            <h1 id="page-title">Мои задачи<span class="title-dot">.</span></h1>
+            <p class="subtitle">Запишите важное и двигайтесь в своём темпе.</p>
+          </div>
+          <span id="save-status" class="save-status" role="status">Загрузка…</span>
+        </div>
+      </section>
+
+      <div id="error-message" class="error-message" role="alert" hidden>
+        <span id="error-text"></span>
+        <button id="retry-button" class="text-button" type="button">Повторить загрузку</button>
+      </div>
+      <noscript><p class="error-message">Для работы списка задач включите JavaScript в браузере.</p></noscript>
+
+      <section class="composer" aria-label="Добавить задачу">
+        <form id="todo-form">
+          <div class="input-group task-input-group">
+            <label for="todo-text">Что нужно сделать?</label>
+            <input id="todo-text" name="title" type="text" placeholder="Например, подготовить отчёт по практике"
+              maxlength="200" autocomplete="off" required disabled>
+          </div>
+          <div class="composer-bottom">
+            <div class="input-group category-input-group">
+              <label for="todo-category">Категория</label>
+              <select id="todo-category" name="categoryId" disabled><option value="">Без категории</option></select>
+            </div>
+            <button id="add-button" class="primary-button" type="submit" disabled>
+              <span aria-hidden="true">＋</span> Добавить задачу
+            </button>
+          </div>
+        </form>
+      </section>
+
+      <section class="task-section" aria-labelledby="list-title">
+        <div class="section-heading">
+          <h2 id="list-title">Список дел <span id="task-total" class="total-badge">0</span></h2>
+          <span id="progress-label" class="progress-label">0 из 0 выполнено</span>
+        </div>
+        <progress id="task-progress" class="task-progress" max="1" value="0" aria-label="Выполнение задач"></progress>
+
+        <div class="filters">
+          <div id="status-filters" class="status-filters" role="group" aria-label="Состояние задач">
+            <button type="button" class="filter-button selected" data-status="all" aria-pressed="true">Все <span id="count-all">0</span></button>
+            <button type="button" class="filter-button" data-status="active" aria-pressed="false">В работе <span id="count-active">0</span></button>
+            <button type="button" class="filter-button" data-status="completed" aria-pressed="false">Готово <span id="count-completed">0</span></button>
+          </div>
+          <label class="category-filter-label" for="category-filter">
+            <span class="sr-only">Фильтр по категории</span>
+            <select id="category-filter" disabled><option value="all">Все категории</option></select>
+          </label>
+        </div>
+
+        <p id="loading-message" class="loading-message">Загружаем ваши задачи…</p>
+        <ul id="todo-list" class="todo-list" aria-label="Задачи" aria-busy="true"></ul>
+        <div id="empty-state" class="empty-state" hidden>
+          <span class="empty-icon" aria-hidden="true">✓</span>
+          <h3 id="empty-title">Начните с одной задачи</h3>
+          <p id="empty-description">Добавьте её в поле выше. Остальное — по порядку.</p>
+        </div>
+        <p id="list-announcement" class="sr-only" role="status" aria-atomic="true"></p>
+      </section>
+    </main>
+
+    <footer class="footer"><span>Один шаг за другим.</span><span>ToDo · список задач</span></footer>
+  </div>
+
+  <template id="task-template">
+    <li class="todo-item">
+      <label class="checkbox-label">
+        <input class="task-checkbox" type="checkbox">
+        <span class="sr-only task-checkbox-label"></span>
+      </label>
+      <div class="task-content">
+        <span class="task-title"></span>
+        <span class="category-tag"></span>
+      </div>
+      <div class="task-actions">
+        <button type="button" class="task-action edit-button" data-action="edit">Изменить</button>
+        <button type="button" class="task-action delete-button" data-action="delete" title="Удалить задачу">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true">
+            <path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13M10 10v7M14 10v7" stroke-linecap="round" stroke-linejoin="round"/>
+          </svg>
+        </button>
+      </div>
+    </li>
+  </template>
+
+  <dialog id="edit-dialog" aria-labelledby="edit-heading">
+    <form id="edit-form">
+      <div class="dialog-heading"><h2 id="edit-heading">Изменить задачу</h2><button id="close-dialog" class="close-button" type="button" aria-label="Закрыть">×</button></div>
+      <div class="input-group"><label for="edit-title">Название</label><input id="edit-title" name="title" maxlength="200" required></div>
+      <div class="input-group"><label for="edit-category">Категория</label><select id="edit-category" name="categoryId"></select></div>
+      <p id="edit-error" class="edit-error" role="alert" hidden></p>
+      <div class="dialog-actions"><button id="cancel-edit" class="secondary-button" type="button">Отмена</button><button id="save-edit" class="primary-button" type="submit">Сохранить</button></div>
+    </form>
+  </dialog>
+</body>
+</html>

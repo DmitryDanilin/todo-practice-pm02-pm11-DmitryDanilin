@@ -6,4 +6,4 @@ function updateAndStore(action, model, data) {
   TodoApp.saveModel(result, localStorage);
   return result;
 }
-mount(stored, updateAndStore, TodoApp.view, TodoApp.subscriptions, 'tutorial-root');
+mount(stored, updateAndStore, TodoApp.view, 'tutorial-root', TodoApp.subscriptions);

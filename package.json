@@ -1,14 +1,24 @@
 {
   "name": "todo-practice-pm02-pm11-dmitrydanilin",
-  "version": "0.1.0",
+  "version": "1.0.0",
   "private": true,
-  "description": "Учебный список задач для практики ПМ.02 и ПМ.11",
+  "description": "Учебный список задач: TodoMVC, HTTP API и SQLite для ПМ.02 и ПМ.11",
   "scripts": {
-    "test": "tape test/*.test.js"
+    "test": "tape test/*.test.js && node --test tests/application.test.mjs",
+    "start": "node server/index.mjs",
+    "backup": "node scripts/database-tools.mjs backup",
+    "restore": "node scripts/database-tools.mjs restore"
   },
   "devDependencies": {
     "jsdom": "^26.1.0",
     "jsdom-global": "^3.0.2",
     "tape": "^5.11.0"
+  },
+  "engines": {
+    "node": ">=20"
+  },
+  "dependencies": {
+    "express": "^5.1.0",
+    "sql.js": "^1.13.0"
   }
 }
