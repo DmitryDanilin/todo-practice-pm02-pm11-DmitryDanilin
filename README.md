@@ -77,3 +77,9 @@ node test/todo-app.test.js
 Разделы Delete, Editing, Save и Cancel: изменение названия, отмена и удаление пустой записи после редактирования.
 
 Проверка: `npm test` — 32 успешных проверок.
+
+### feat: complete filtering persistence and tutorial screen
+
+Разделы Clear completed, Routing, counters, LocalStorage и подписки на клавиши. Учебный экран /tutorial.html сохраняет модель в браузере; основной серверный интерфейс будет использовать SQLite.
+
+Проверка: `npm test` — 40 успешных проверок.

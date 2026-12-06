@@ -75,3 +75,19 @@ test('DELETE, EDIT, SAVE and CANCEL implement editing lifecycle', function (t) {
   t.deepEqual(app.update('EDIT', source, 99), source, 'unknown edit ignored');
   t.end();
 });
+test('filtering, clearing and browser storage preserve expected data', function (t) {
+  const source = { todos: [{ id: 0, title: 'A', done: true }, { id: 1, title: 'B', done: false }], hash: '#/' };
+  const active = app.update('ROUTE', source, '#/active');
+  t.equal(active.hash, '#/active', 'route changed');
+  t.equal(app.getVisibleTodos(active)[0].id, 1, 'active filter');
+  t.equal(app.getVisibleTodos(app.update('ROUTE', source, '#/completed'))[0].id, 0, 'completed filter');
+  t.equal(app.update('CLEAR_COMPLETED', source).todos.length, 1, 'completed removed');
+  t.equal(source.todos.length, 2, 'source preserved');
+  t.equal(app.update('ROUTE', source, '#/unknown').hash, '#/', 'invalid route normalised');
+  const storage = { value: null, setItem: function (key, value) { this.value = value; }, getItem: function () { return this.value; } };
+  app.saveModel(active, storage);
+  t.deepEqual(app.loadModel(storage), active, 'storage roundtrip');
+  storage.value = '{broken';
+  t.deepEqual(app.loadModel(storage), app.model, 'broken JSON recovered');
+  t.end();
+});
